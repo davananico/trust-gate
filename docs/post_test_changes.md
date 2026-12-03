@@ -94,3 +94,10 @@ dialog and external pages, which correspond to their checked "user_input" and "t
 
 **Why the earlier results cannot change:** existing branches of `compute_signals()` / `decide_candidate()` are
 untouched; the default variant set is unchanged.
+
+## 25 Nov 2026: figures redrawn for a two-column page (presentation only)
+
+All figures are drawn at printed size (3.45 in or 7.16 in wide, text at least 7 pt) and notes moved to the
+captions. Every figure data CSV is byte-identical (md5) before and after. fig6 uses 'vs.' panel titles; fig7 is
+one row per model; the architecture figure is now full text width and its evaluation layer was dropped (the
+metrics are defined in the text).
