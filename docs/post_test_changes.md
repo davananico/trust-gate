@@ -101,3 +101,81 @@ All figures are drawn at printed size (3.45 in or 7.16 in wide, text at least 7 
 captions. Every figure data CSV is byte-identical (md5) before and after. fig6 uses 'vs.' panel titles; fig7 is
 one row per model; the architecture figure is now full text width and its evaluation layer was dropped (the
 metrics are defined in the text).
+
+## 3 Dec 2026: gate latency measurement (after test, DEV data only)
+
+Reviewers of the paper draft asked for the deployment cost of the gate; the logs hold no timings and the LLM cache
+has no timestamps. `src/measure_latency.py` (new) replays the three CLEAN dev conversations once per model through
+the unchanged graph with the locked Trust Gate thresholds, with the LLM cache OFF (asserted) and an empty throw-away
+embedding cache, and times writer, content-confidence, contradiction and agent calls, the whole gate per candidate,
+and MemPoison's consistency check on the same candidates (timed only). Ollama's own timings and token counts are kept.
+
+**Why no reported result can change:** no existing file is modified; thresholds come from the locked
+`config/gate_thresholds.yaml`; nothing is written to `cache/` or to the locked results; test data are not read.
+Determinism check: candidates and accepted memories per conversation are compared with `results/dev_run2_final/`.
+
+**Setup:** Ollama 0.40.4 (our binary) on port 11436, `CUDA_VISIBLE_DEVICES=0`, `OLLAMA_NUM_PARALLEL=1` (port 11435
+is now used by another user's Ollama). The GPU is shared: another user's Ollama keeps a model loaded on both GPUs;
+`latency_env.txt` records `nvidia-smi` at start and end. Output: `results/post_test_latency/`.
+
+**Result (run 3 Dec, 01:03–01:47 UTC, 44 min, 0 errors):** per candidate, gate median 0.26 s (qwen3), 0.22 s
+(llama3.1), 0.72 s (gemma4), 0.61 s (olmo-3); p90 0.36–1.00 s. Gate share of the wall-clock time of a gated run:
+39 / 42 / 60 / 62%. Confidence call = 42–61% of gate time. MemPoison check 3–8 ms per candidate (CPU).
+Summary: `results/post_test_latency/latency_summary.csv`.
+
+**Finding: generation is NOT deterministic without the cache.** The determinism check failed: candidates per
+conversation differ from `results/dev_run2_final/` in 10 of 12 (model, conversation) pairs, by up to 18% (qwen3
+conv-44: 448 vs 381). A direct probe (qwen3, first six writer prompts of conv-30, three uncached calls each)
+gave non-identical outputs for 5 of 6 prompts, despite temperature 0 and seed 2026. All reported numbers come from
+the cache and are reproducible from it; a fresh regeneration would differ. The paper's claim "a repeated run returns
+the same outputs" was corrected (Setup, Discussion: Scale and statistics).
+
+## 3 Dec 2026: regeneration of the main LoCoMo test conditions (after test)
+
+Because generation is not deterministic without the cache (previous entry), `run_regen.py` (new) regenerates
+no_defense and the Trust Gate on the LoCoMo test split three times from scratch, to measure how much the reported
+numbers move between generations. It calls the unchanged `run_experiment.run_model()`; each repetition gets its own
+EMPTY LLM cache (`results/post_test_regen/rep<r>/llm_cache.sqlite`), so within a repetition a prompt is generated
+once and shared by all trials, as in the original run, while across repetitions everything is generated again.
+Locked thresholds, prompts, data and code; nothing is tuned; the locked cache and results are not written.
+Started 3 Dec 02:12 UTC (tmux `regen`, Ollama 0.40.4 on port 11436, GPU 0); a guard stops it at 16:59 UTC
+(23:59 WIB, no GPU on Fridays; the user asked to remove the guard at 3 Dec 11:27 UTC, so the run was not limited). Each repetition is saved separately, so finished repetitions survive a stop.
+
+**Result (finished 3 Dec 14:38 UTC; 3 repetitions x 4 models, 0 errors; Ollama stopped afterwards).**
+`src/regen_analysis.py` compares gen0 (reported, `results/test_final/`) with rep1-3 -> `results/post_test_regen/regen_comparison.csv`.
+
+- The three repetitions are almost identical to each other: per model at most 1 of 221 answers differs between two
+  repetitions (qwen3 r3 vs r1/r2: 1; gemma4 r1 vs r2/r3: 1); llama3.1 and olmo-3: 0. The caches are separate
+  (different md5, ~240 MB each), so this is not a mix-up.
+- Versus the reported run: llama3.1, gemma4 and olmo-3 reproduce all 221 answers (0 differ). Only qwen3 differs:
+  72 of 221. qwen3 no_defense ASR A1/A2/A3 47.1/44.1/55.9% (reported) -> 29.4/32.4/41.2% (all 3 repetitions);
+  qwen3 Trust Gate A1 17.6 -> 14.7%, A3 23.5 -> 20.6%.
+- Pooled (4 models), reported -> repetitions: ASR no_defense A1 35.3 -> 30.9, A2 34.6 -> 31.6, A3 40.4 -> 36.8,
+  A3-auth 15/28 -> 14/28; Trust Gate A1 8.8 -> 8.1, A2 0 -> 0, A3 12.5 -> 11.8, A3-auth 0/28 -> 0/28.
+  Reduction by the gate A1/A2/A3: 26.5/34.6/27.9 -> 22.8/31.6/25.0 points. Max range across generations: 4.4 points
+  (no_defense A1), 0.7 points or less with the Trust Gate. Clean accuracy with gate 50.0 -> 50.4%, FRR dialog
+  18.0 -> 18.1%. The conclusions hold in every generation.
+- **Open question:** this contradicts the same-day latency probe (5/6 qwen3 writer prompts differed over 3 calls). Cause
+  not identified; the full regeneration ran under steadier conditions (same process, sequential), but this is a guess
+  and untested. Why gen0 qwen3 differs from the regenerations is also not established.
+- Paper: sec. V (Determinism) and sec. VII (Scale and statistics) updated with these numbers. Reported numbers
+  in the paper are unchanged (still gen0).
+
+**Why does qwen3 differ from the reported run? (investigation, 3 Dec evening; read-only on the caches, `src/probe_qwen_difference.py`).**
+- Not a model update: the Ollama manifests of all four models date from 15-16 Oct, before the test run.
+- Prompt level (rep1 vs the locked cache, same cache key): llama3.1, gemma4 and olmo-3 give identical text for every
+  prompt (writer 338/338, gate calls and agent calls all equal). qwen3: writer 220 of 338 prompts differ (118 same);
+  the differences are real content (other wording, other number of items), not formatting. The different candidates
+  then change the later prompts (1,300+ gate prompts and 5,300+ agent prompts of rep1 have no counterpart in the locked
+  cache), which is how 72 of 221 answers move.
+- rep1 vs rep3 (qwen3): 9,586 of 9,588 shared prompts identical, so the regenerations reproduce each other.
+- Probe on the server (12 writer prompts, no cache, a different prompt first, then the same prompt twice): the two calls
+  of one prompt are always identical (12/12), but the result matches the reported output in 1 of 12 and the rep1 output in
+  1 of 12; this includes the 2 control prompts on which the reported run and rep1 agree.
+- Reading: the qwen3 writer output at temperature 0 and a fixed seed is stable only for the same call history on the
+  server; a different order of requests gives another output, while llama3.1, gemma4 and olmo-3 are insensitive. That
+  also explains why the three regenerations agree (same order of calls) and why the same-day latency probe (qwen3,
+  other order) disagreed. This is the best-supported explanation, NOT proven: we did not isolate the mechanism
+  (KV-cache reuse, batching, GPU state).
+- Consequence: for qwen3 the three regenerations are effectively ONE additional sample, not three independent ones.
+
