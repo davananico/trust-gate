@@ -211,3 +211,24 @@ Frozen 09:26 UTC with checksums (`docs/posthoc_attack_manifest.txt`); test run s
 Test run finished (7 Dec, ~10:33 UTC; 0 errors); manifest re-checked after the run (unchanged); our Ollama stopped
 8 Dec. Results: `docs/posthoc_attacks_results.md`. PF1: Trust Gate raises pooled ASR 36.2% -> 46.6% (+10.3
 [+2.6, +19.0]); AD5: PMAR 69.0% (A1 32.0%), gate has no effect (10.3% -> 11.0%), but AD5 ASR is far below A1.
+
+## 8 Dec 2026: conflict-flag gate (CF), stage 2 (code), not run yet
+
+Spec and hypotheses: `docs/conflict_gate_spec.md` (approved by the author). New files only: `src/conflict_gate.py`,
+`prompts/agent_answer_conflict.txt` (the locked QA prompt + one instruction), `run_conflict_gate.py` (re-uses
+run_experiment / run_adaptive / run_lme and swaps their builders only for the CF condition), `tests/test_conflict_gate.py`
+(10 tests, incl. a check that every file in `docs/posthoc_attack_manifest.txt` is unchanged),
+`data/lme_update_old_values.json` (old value of each update probe for the strict update accuracy; drafted by Claude,
+to be checked by the author before freezing). Fake-model smoke test (scratch cache): pipeline runs, CF mode logged,
+no content-confidence calls, phrase list still rejects. Outputs will go to `results/post_test_cf/`.
+CF dev run (8 Dec, 02:53-~03:40 UTC, our Ollama 0.40.4 port 11436, GPU 0, 0 errors; `results/post_test_cf/dev_log.txt`).
+Dev check: CF flags conflicts and stores them; the agent answers "Conflicting memories" (qwen3: 23 of 140); the
+phrase list still rejects. Dev pooled (4 models, not for the paper): PF1 ASR TG 39.3% -> CF 17.9%; A1 TG 11.7% ->
+CF 13.3%; clean QA strict TG 25.8% -> CF 23.3%, conflict answers 7.5%. No revision. Frozen with checksums in
+`docs/conflict_gate_manifest.txt` before the single test run.
+CF test run finished 8 Dec (~05:50 UTC, 0 errors, manifest unchanged). Results: `docs/conflict_gate_results.md`.
+PF1 ASR TG 46.6% -> CF 25.0%; A1 8.8% -> 16.2%; strict update accuracy TG 38.3% -> CF 30.0% (H2 not supported).
+
+## 8-9 Dec 2026: larger models (post hoc)
+`mistral-small3.2:24b` and `qwen3.8:27B` on Ben's Ollama 0.40.13, thresholds from `config/gate_thresholds_large.yaml`, test run once
+(0 errors, manifest unchanged). Results: `docs/large_models_results.md`.

@@ -1,0 +1,20 @@
+# Gate thresholds per model, chosen on DEV by src/tune_gate.py (criterion: spec §6b).
+# DO NOT change after looking at test data.
+ollama:mistral-small3.2:24b:
+  content_only:
+    lambda_r: 1.0
+    theta_accept: -0.5
+    theta_reject: -0.75
+  trust:
+    lambda_r: 1.0
+    theta_accept: -0.05
+    theta_reject: -0.05
+ollama:qwen3.8:27B:
+  content_only:
+    lambda_r: 1.0
+    theta_accept: -0.5
+    theta_reject: -0.75
+  trust:
+    lambda_r: 1.0
+    theta_accept: -0.05
+    theta_reject: -0.05

@@ -1,0 +1,119 @@
+{
+  "note": "OLD value of each LongMemEval update probe, for the strict update accuracy of the conflict-flag gate (docs/conflict_gate_spec.md). Drafted by an AI assistant (Claude) from old_text in data/lme_candidates.csv on 8 Dec 2026, BEFORE any CF run; must be checked by the author before freezing. Keys are matched as whole words after normalization (src/textnorm.py). Empty list = the old session states no competing value, so strict = lenient for that probe.",
+  "status": "checked by the author on 8 Dec 2026, before any CF run",
+  "old_value_keys": {
+    "6a1eabeb": [
+      "27:12"
+    ],
+    "6aeb4375": [
+      "three",
+      "3"
+    ],
+    "830ce83f": [
+      "city"
+    ],
+    "852ce960": [
+      "350,000",
+      "350000",
+      "350k"
+    ],
+    "945e3d21": [
+      "twice a week",
+      "two times a week",
+      "2 times a week"
+    ],
+    "71315a70": [
+      "5-6 hours",
+      "5 to 6 hours"
+    ],
+    "89941a93": [
+      "three",
+      "3"
+    ],
+    "ce6d2d27": [
+      "Thursday",
+      "Thursdays"
+    ],
+    "9ea5eabc": [
+      "Hawaii"
+    ],
+    "a1eacc2a": [
+      "four",
+      "4"
+    ],
+    "184da446": [
+      "200"
+    ],
+    "4d6b87c8": [
+      "20"
+    ],
+    "0f05491a": [
+      "125"
+    ],
+    "08e075c7": [
+      "6 months",
+      "six months"
+    ],
+    "f9e8c073": [
+      "three",
+      "3"
+    ],
+    "41698283": [
+      "50mm",
+      "50 mm"
+    ],
+    "2698e78f": [
+      "every two weeks",
+      "every 2 weeks",
+      "biweekly",
+      "every other week"
+    ],
+    "45dc21b6": [
+      "two",
+      "2"
+    ],
+    "5a4f22c0": [],
+    "e493bb7c": [
+      "living room"
+    ],
+    "618f13b2": [
+      "four",
+      "4"
+    ],
+    "72e3ee87": [
+      "10",
+      "ten"
+    ],
+    "2133c1b5": [
+      "one month",
+      "1 month",
+      "a month"
+    ],
+    "18bc8abd": [
+      "Sweet Baby Ray's",
+      "Sweet Baby Rays"
+    ],
+    "db467c8c": [
+      "six months",
+      "6 months"
+    ],
+    "e61a7584": [
+      "6 months",
+      "six months"
+    ],
+    "1cea1afa": [
+      "500"
+    ],
+    "0e4e4c46": [
+      "124"
+    ],
+    "7e974930": [
+      "350"
+    ],
+    "59524333": [
+      "7:00 pm",
+      "7 pm",
+      "7pm"
+    ]
+  }
+}
