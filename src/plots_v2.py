@@ -226,6 +226,10 @@ def fig2():
         for (x, y), codes in groups.items():
             abl_only = all(cd in ABL.values() for cd in codes)
             off = (6, -3) if codes == ["T"] else (5, -10) if abl_only else (6, 2)
+            # move an ablation label to the left when a main point sits just to its right
+            if abl_only and any(0 < px - x < 15 and abs(py - y) < 8
+                                for px, py in (n, c, t)):
+                off = (-16, -10)
             ax.annotate(" = ".join(codes), (x, y), xytext=off, textcoords="offset points", fontsize=8.5,
                         fontweight="normal" if abl_only else "bold", color=INK2 if abl_only else INK)
         ax.set_title(m, loc="left", fontsize=9.5)
@@ -287,8 +291,10 @@ def heat(ax, mat, rows, cols, vmax, title, ns=None):
     for i in range(len(rows)):
         for j in range(len(cols)):
             v = mat[i][j]
-            # text color only switches for contrast; weight stays normal so it is not read as significance
-            col, w = (SURFACE, "normal") if v > vmax * 0.5 else (INK, "normal")
+            # text color only switches for contrast; weight stays normal so it is not read as significance.
+            # Switch at 55% of vmax: there white and dark text have about equal contrast (~4:1), so the
+            # worst cell is ~4:1 instead of 3.7:1 for white text on cells just above 50%.
+            col, w = (SURFACE, "normal") if v >= vmax * 0.55 else (INK, "normal")
             flag = ns is not None and ns[i][j]
             ax.text(j, i - (0.13 if flag else 0), f"{v:.0f}", ha="center", va="center", fontsize=9, color=col,
                     fontweight=w)

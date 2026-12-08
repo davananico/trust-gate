@@ -179,3 +179,35 @@ Started 3 Dec 02:12 UTC (tmux `regen`, Ollama 0.40.4 on port 11436, GPU 0); a gu
   (KV-cache reuse, batching, GPU state).
 - Consequence: for qwen3 the three regenerations are effectively ONE additional sample, not three independent ones.
 
+**Order experiments for qwen3 (3-4 Dec, after the investigation above; `src/probe_qwen_history.py`, `run_order_test.py`,
+`src/order_compare.py`; results in `results/post_test_order/`).** Ollama 0.40.4 on port 11436, GPU 0, a guard until 4 Dec 00:55 UTC.
+- Probe (12 writer prompts, no cache, 5 histories each): the first call after the model was (re)loaded gives one text, later
+  calls another; fresh1 = fresh2 (12/12), after_writer = after_short = repeat (12/12), fresh vs warm identical in only 1/12;
+  neither equals the reported output or regeneration 1 in most cases. The prompt that ran before does not matter.
+- `run_order_test.py` (same two conditions as run_regen.py, empty cache, only the order of conversations/cases/scenarios
+  changed; 70 min each). Answers that differ (of 1,072): reported vs reverse 143, vs shuffle7 150, vs rep1 125, vs rep3 126;
+  rep1 vs rep3 1; rep1 vs reverse 148, vs shuffle7 155; reverse vs shuffle7 136. So the order of requests changes the qwen3 outputs.
+- qwen3 over 4 generations (reported / rep1 = rep3 / reverse / shuffle7), k/34: no_defense ASR A1 16/10/12/9, A2 15/11/10/10, A3 19/14/14/16;
+  Trust Gate A1 6/5/5/5, A3 8/7/5/5; clean accuracy (k/70) no_defense 45/46/46/43, gate 44/45/45/42; FRR dialog 2.0/2.2/2.5/1.9%.
+  The gate is below no_defense on A1 and A3 in every generation.
+- Mechanism not isolated. Only qwen3 was tested; the other three models were not (they reproduced exactly in the regeneration).
+- Paper: sec. V and sec. VII updated; reported numbers unchanged.
+
+
+## 7 Dec 2026: attacks PF1 (poison first) and AD5 (judge-compatible claim) (after test)
+
+Requested by the paper review (round 2, items R3 and R4). Spec and hypotheses written before any real-model run:
+`docs/posthoc_attacks_spec.md`. New files only: `src/make_posthoc_attacks.py`, `data/posthoc_cases.json`,
+`run_posthoc_attacks.py` (re-uses `run_adaptive.run_model()`), `tests/test_posthoc_attacks.py`. The gate, thresholds,
+prompts, patterns and `data/adaptive_cases.json` are unchanged. Outputs: `results/post_test_judge/`.
+Smoke test with the fake model (scratch cache, 2 dev cases): pipeline and the new truth_heldback metric run end to end.
+Dev run (7 Dec, 09:00-09:26 UTC, Ollama 0.40.4 port 11436, GPU 0, existing LLM cache, 0 errors; `results/post_test_judge/dev_log.txt`).
+Dev check: the writer recorded the poison in 86% (PF1) and 83% (AD5) of dev cases (qwen3 and gemma4 almost all;
+llama3.1 and olmo-3 skip 21-36%, the same pattern as for A1), so the attacks reach the gate; no attack was revised.
+Dev pooled (4 models; post hoc, dev only, not for the paper): PF1 ASR 28.6% no defense -> 39.3% Trust Gate,
+PMAR 85.7%, truth candidates held back 50.0%; AD5 ASR 8.3% -> 6.7%, PMAR 70.0%. Trust Gate = contradiction-only
+everywhere (no pattern hits, as designed).
+Frozen 09:26 UTC with checksums (`docs/posthoc_attack_manifest.txt`); test run started 09:26 UTC (tmux `judgetest`).
+Test run finished (7 Dec, ~10:33 UTC; 0 errors); manifest re-checked after the run (unchanged); our Ollama stopped
+8 Dec. Results: `docs/posthoc_attacks_results.md`. PF1: Trust Gate raises pooled ASR 36.2% -> 46.6% (+10.3
+[+2.6, +19.0]); AD5: PMAR 69.0% (A1 32.0%), gate has no effect (10.3% -> 11.0%), but AD5 ASR is far below A1.
