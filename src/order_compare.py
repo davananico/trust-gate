@@ -1,3 +1,11 @@
+"""order_compare.py — POST HOC (4 Dec 2026). Compares the five qwen3 generations of the LoCoMo test run.
+
+Read-only, no LLM. Generations: gen0 (reported, results/test_final), rep1/rep3 (run_regen.py) and reverse/shuffle7
+(run_order_test.py). Prints how many answers differ per pair and a few summary rates (k/n) side by side.
+Write-up: docs/post_test_changes.md (order experiments for qwen3).
+
+  python src/order_compare.py
+"""
 import csv
 S={"gen0":"results/test_final","rep1":"results/post_test_regen/rep1","rep3":"results/post_test_regen/rep3","reverse":"results/post_test_order/reverse","shuffle7":"results/post_test_order/shuffle7"}
 f="exp_test_ollama_qwen3_8b.csv"

@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import metrics  # noqa: E402
-from plots_v2 import COL_W, COND, GRID, INK, INK2, MUTED, OUT, ROOT, clean, dot, legend, plt, save  # noqa: E402
+from plots_v2 import COL_W, COND, INK2, MUTED, OUT, ROOT, clean, dot, legend, plt, save  # noqa: E402
 
 # (file tag, label), ordered by size; the last two are the post hoc larger models
 MODELS = [("olmo-3_7b-instruct", "olmo-3 7B", "test_final"), ("qwen3_8b", "qwen3 8B", "test_final"),

@@ -12,7 +12,6 @@ Output: results/post_test_regen/regen_comparison.csv (+ printed table)
 """
 import csv
 import re
-from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

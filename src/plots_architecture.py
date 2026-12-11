@@ -354,5 +354,6 @@ def two_columns():
     save("fig1_architecture_wide")
 
 
-one_column()
-two_columns()
+if __name__ == "__main__":
+    one_column()
+    two_columns()

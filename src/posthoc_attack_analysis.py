@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from pooled_analysis import MODELS, _model, paired  # noqa: E402
+from pooled_analysis import _model, paired  # noqa: E402
 
 RESULTS = ROOT / "results"
 JUDGE = RESULTS / "post_test_judge"

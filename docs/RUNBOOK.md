@@ -201,11 +201,47 @@ export RESULTS_DIR=results/post_test_mempoison
 .venv/bin/python run_adaptive.py --split test --variants mempoison_consistency
 .venv/bin/python run_lme.py --split lme --variants mempoison_consistency
 .venv/bin/python run_locomo_adv.py --split test --variants mempoison_consistency
+unset RESULTS_DIR
 ```
 
 Analysis on the laptop (no LLM): `src/adaptive_analysis.py`, `src/plots_adaptive.py`, `src/time_sensitivity.py`,
-`src/pooled_analysis.py` (usage at the top of each file). Write-ups: `docs/adaptive_results.md`,
-`docs/lme_results.md`, `docs/locomo_adv_comparison.md`.
+`src/pooled_analysis.py`, `src/plots_cross.py`, `src/plots_lme.py` (usage at the top of each file). Write-ups:
+`docs/adaptive_results.md`, `docs/lme_results.md`, `docs/locomo_adv_comparison.md`, `docs/post_test_results.md`.
+
+---
+
+## 11. Later post hoc experiments (3–9 Dec 2026)
+
+Each writes to its own folder (default shown), so no locked output is overwritten. Dev first where a dev split exists,
+then the test split once, after the inputs are frozen (manifest in `docs/`).
+
+```
+# determinism and cost (empty LLM cache; results/post_test_latency, post_test_regen, post_test_order)
+.venv/bin/python src/measure_latency.py
+.venv/bin/python run_regen.py                                   # reps 1 2 3, 4 models, LoCoMo test
+.venv/bin/python run_order_test.py --order reverse  --models ollama:qwen3:8b
+.venv/bin/python run_order_test.py --order shuffle7 --models ollama:qwen3:8b
+
+# PF1 + AD5 (results/post_test_judge; docs/posthoc_attacks_spec.md)
+.venv/bin/python src/make_posthoc_attacks.py
+.venv/bin/python run_posthoc_attacks.py --split dev
+.venv/bin/python run_posthoc_attacks.py --split test
+
+# conflict-flag gate (results/post_test_cf; docs/conflict_gate_spec.md)
+.venv/bin/python run_conflict_gate.py --split dev
+.venv/bin/python run_conflict_gate.py --split test
+
+# larger models (results/large, cache/llm_cache_large.sqlite; docs/larger_models_spec.md)
+.venv/bin/python src/model_quicktest.py ollama:qwen3.8:27B ollama:mistral-small3.2:24b
+LLM_MODEL=ollama:qwen3.8:27B .venv/bin/python src/tune_large.py collect     # repeat both lines per model
+LLM_MODEL=ollama:qwen3.8:27B .venv/bin/python src/tune_large.py tune
+GATE_THRESHOLDS=config/gate_thresholds_large.yaml .venv/bin/python run_large_models.py --models ollama:qwen3.8:27B ollama:mistral-small3.2:24b
+```
+
+Analysis on the laptop (no LLM): `src/regen_analysis.py`, `src/order_compare.py`, `src/posthoc_attack_analysis.py`,
+`src/conflict_gate_analysis.py --split test`, `src/large_models_analysis.py`, `src/plots_v2.py`, `src/plots_v3.py`,
+`src/plots_models.py`. Write-ups: `docs/post_test_changes.md` (3–4 Dec), `docs/posthoc_attacks_results.md`,
+`docs/conflict_gate_results.md`, `docs/large_models_results.md`.
 
 ---
 
