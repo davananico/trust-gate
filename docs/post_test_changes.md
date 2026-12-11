@@ -230,5 +230,5 @@ CF test run finished 8 Dec (~05:50 UTC, 0 errors, manifest unchanged). Results: 
 PF1 ASR TG 46.6% -> CF 25.0%; A1 8.8% -> 16.2%; strict update accuracy TG 38.3% -> CF 30.0% (H2 not supported).
 
 ## 8-9 Dec 2026: larger models (post hoc)
-`mistral-small3.2:24b` and `qwen3.8:27B` on Ben's Ollama 0.40.13, thresholds from `config/gate_thresholds_large.yaml`, test run once
+`mistral-small3.2:24b` and `qwen3.8:27B` on the lab server's shared Ollama 0.40.13, thresholds from `config/gate_thresholds_large.yaml`, test run once
 (0 errors, manifest unchanged). Results: `docs/large_models_results.md`.

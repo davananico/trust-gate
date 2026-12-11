@@ -2,7 +2,7 @@
 
 Spec and hypotheses (before any run): `docs/larger_models_spec.md`. Selection: both pass the three criteria, gemma3:27b dropped
 (no tool support). Thresholds tuned on dev (`config/gate_thresholds_large.yaml`; both chose theta = -0.05, lambda_r = 1, as the small
-models). Frozen: `docs/large_models_manifest.txt` (re-checked after the run: OK). Served by Ben's Ollama 0.40.13 (the 7-12B models
+models). Frozen: `docs/large_models_manifest.txt` (re-checked after the run: OK). Served by the lab server's shared Ollama 0.40.13 (the 7-12B models
 ran on our 0.40.4). Analysis: `src/large_models_analysis.py` -> `results/large/large_*_test.csv`. Pooled over the two larger models.
 ND = no defense, TG = locked Trust Gate, CF = conflict-flag gate.
 

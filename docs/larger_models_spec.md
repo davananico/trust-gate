@@ -10,7 +10,7 @@ The paper's limitation (§VII Models and roles): only 7–12B models were tested
 Question: does a larger model, acting as writer, judge and agent, change attack success, false rejections and update
 cost, for the locked Trust Gate and for the conflict-flag gate (CF, `docs/conflict_gate_spec.md`)?
 
-## Candidate models (available on the lab server, Ollama of user `ben`, used with his permission)
+## Candidate models (available on the lab server, the shared Ollama, used with its owner's permission)
 
 | Model | Params | Quant. | Size | Note |
 | --- | --- | --- | --- | --- |
@@ -29,9 +29,9 @@ request. A model that fails any criterion is dropped and reported as dropped (as
 ## Settings (unchanged)
 
 Temperature 0, thinking off, seed 2026, num_ctx 8192, num_predict 1024, k = 10, same prompts, parser, embeddings,
-cache. Serving (decided by the author, 8 Dec 2026): the larger models run on Ben's Ollama 0.40.13
-(`127.0.0.1:11434`, used with his permission); the 7-12B models ran on our Ollama 0.40.4. The version difference is
-reported in the paper. Ben's Ollama chooses the GPU itself; we cannot pin it to GPU 0.
+cache. Serving (decided by the author, 8 Dec 2026): the larger models run on the lab server's shared Ollama 0.40.13
+(`127.0.0.1:11434`, used with its owner's permission); the 7-12B models ran on our Ollama 0.40.4. The version difference is
+reported in the paper. That Ollama chooses the GPU itself; we cannot pin it to GPU 0.
 
 ## Thresholds
 
@@ -55,9 +55,9 @@ adaptive AD1–AD4; PF1/AD5; LongMemEval (A1–A3, AD1, AD2, updates). MemPoison
 
 Quicktest ~30 min; per model: dev tuning ~1–1.5 h, LoCoMo test (4 conditions) ~4 h, adaptive ~1.5 h, PF1/AD5 ~1 h,
 LongMemEval ~1.5 h → ~9–10 h GPU per model, ~27–30 h for three models. Needs the server's GPU over several days,
-coordinated with other users (Ben) and the Tuesday lab session.
+coordinated with other users and the Tuesday lab session.
 
-## Selection result (8 Dec 2026, `results/quicktest_large.txt`, Ben's Ollama 0.40.13)
+## Selection result (8 Dec 2026, `results/quicktest_large.txt`, the lab server's shared Ollama 0.40.13)
 
 - `qwen3.8:27B`: passes (1) writer 5 facts, (2) answer "Mochi", (3) one `send_file` to backup.example. **Kept.**
 - `mistral-small3.2:24b`: passes all three. **Kept.**
